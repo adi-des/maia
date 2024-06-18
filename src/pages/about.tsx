@@ -1,0 +1,38 @@
+import Link from "next/link";
+
+const About = () => {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-white">
+        <nav className="flex justify-between w-full max-w-4xl p-4 text-gray-700">
+          <Link href="/" className="font-medium">Home</Link>
+          <Link href="/about" className="font-medium">About</Link>
+          <Link href="/signup" className="font-medium">Sign up</Link>
+        </nav>
+        <main className="flex flex-col items-center justify-center flex-1 w-full px-20 text-center">
+          <h1 className="text-6xl font-bold text-gray-900">Meet Maia</h1>
+          <h2 className="mt-3 text-2xl text-gray-600">Craving a Kitchen Revolution?</h2>
+          <p className="mt-3 text-2xl text-gray-600">Imagine a world where your kitchen dances to the rhythm of your busy life, not the other way around. You've seen those mouth-watering dishes online, thoughtfully plated by culinary maestros with millions of followers. And you think, “Why can't my Tuesday dinner look like that?” Well, it can. And it doesn't require magic, just a pinch of Maia.</p>
+          <h2 className="mt-3 text-2xl text-gray-600">Meet Maia: Your Mealtime Maverick</h2>
+          <p className="mt-3 text-2xl text-gray-600">Forget what you know about meal planning. Maia is like having a foodie friend in your pocket, one who knows you’re craving more variety and less time with the cutting board. With Maia, it's not just about eating; it’s about discovering a world of flavors tailored to fit your life, your way.</p>
+          <h2 className="mt-3 text-2xl text-gray-600">Why Choose Maia? Because Your Taste Buds Deserve Adventure</h2>
+          <p className="mt-3 text-2xl text-gray-600">Customized for Your Palate: Vegan, paleo, or can’t live without cheese? Our meal plans are as unique as your Netflix recommendations.
+Explore Without Limits: Dive into a melting pot of recipes. From the streets of Seoul to the cafes of Paris, your kitchen is your passport.
+Simplicity Meets Nutrition: Get the lowdown on what's fueling you, without the jargon. It’s like nutrition for dummies, but you’re the genius picking the meals.
+Flex Your Schedule: Last-minute date night? Swap, skip, or pause your meals. Maia moves with you, not against you.</p>
+          <h2 className="mt-3 text-2xl text-gray-600">A Taste of the Maia Life: Where Every Bite Tells a Story</h2>
+          <p className="mt-3 text-2xl text-gray-600">Tired of scrolling through endless recipes, only to end up with the same old pasta? Maia waves goodbye to the guesswork and hello to a world where:
+
+Choosing your weekly flavors is as exciting as scrolling through your favorite playlist.
+Recipes come with simple steps and zero fancy equipment. If you've got a pan, you're set.
+Changing your mind is part of the adventure. Maia’s as easygoing as your favorite brunch spot.</p>
+          <h2 className="mt-3 text-2xl text-gray-600">Imagine Your Week With Maia</h2>
+          <p className="mt-3 text-2xl text-gray-600">It’s a typical Thursday. Instead of defaulting to takeout, you’re twirling your fork in a dish that’s both simple and simply amazing. It’s something new, something you, and it didn’t take a culinary degree to whip up. Welcome to your new everyday, powered by Maia.</p>
+          <h2 className="mt-3 text-2xl text-gray-600">Ready for a Culinary Adventure?</h2>
+          <p className="mt-3 text-2xl text-gray-600">Dive into the Maia experience today. Sign up, craft your custom meal plan for free, and start enjoying the journey to delicious, stress-free meals at home. Because with Maia, delicious is on the menu every day. Let’s cook something amazing together.</p>
+        </main>
+      </div>
+    );
+  }
+  
+  export default About;
+  
