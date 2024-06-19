@@ -23,12 +23,24 @@ export default function Home() {
       alert("Please enter your email so we can send through the recipe.");
       return;
     }
+
+    // Generate the timestamps
+    const unixTimestamp = Math.floor(Date.now() / 1000); // UNIX timestamp in seconds
+    const nzDate = new Date().toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' });
+
+    const payload = {
+      inputValue,
+      email,
+      unixTimestamp,
+      nzDate
+    };
+
     const response = await fetch('/api/submit', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ inputValue, email }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
@@ -56,7 +68,7 @@ export default function Home() {
             placeholder="Requirements: e.g. vegetarian, 2 people, 3 recipes, tangy"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
           />
           <button type="submit" className="px-5 py-2 mt-4 w-1/4 font-medium text-white bg-blue-400 rounded-full hover:bg-blue-700">
             Submit

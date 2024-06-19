@@ -3,7 +3,8 @@ import { MongoClient } from 'mongodb';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
-    const { inputValue, email } = req.body;
+    const { inputValue, email, unixTimestamp, nzDate } = req.body;
+    
     const client = new MongoClient(process.env.MONGODB_URI as string, {
     });
 
@@ -12,7 +13,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const db = client.db('maia');
       const collection = db.collection('submissions');
 
-      await collection.insertOne({ inputValue, email });
+      await collection.insertOne({ inputValue, email, unixTimestamp, nzDate });
 
       res.status(200).json({ success: true });
     } catch (error) {
