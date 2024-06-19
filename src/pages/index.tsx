@@ -50,15 +50,15 @@ export default function Home() {
       <main className="flex flex-col items-center justify-center flex-1 px-20 text-center">
         <h1 className="text-6xl font-bold">Maia</h1>
         <p className="mt-5 mb-5 text-l">Maia brings the joy of cooking back to your kitchen with personalized meal plans tailored to your tastes and dietary needs. Discover a world of flavors with easy-to-follow recipes that fit your busy lifestyle, making healthy eating simple and exciting. Try Maia and search for your recipe needs below.</p>
-        <form onSubmit={handleSubmit} className="flex flex-col items-center mt-5">
+        <form onSubmit={handleSubmit} className="flex flex-col items-center mt-5 w-1/2">
           <input
             type="text"
-            placeholder="Placeholder text..."
+            placeholder="Requirements: e.g. vegetarian, 2 people, 3 recipes, tangy"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             className="w-full p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          <button type="submit" className="px-5 py-2 mt-4 font-medium text-white bg-blue-400 rounded-full hover:bg-blue-700">
+          <button type="submit" className="px-5 py-2 mt-4 w-1/4 font-medium text-white bg-blue-400 rounded-full hover:bg-blue-700">
             Submit
           </button>
         </form>
