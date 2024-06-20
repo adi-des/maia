@@ -1,12 +1,13 @@
+import Link from "next/link";
 import React from "react";
 
 const SignUp = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-white">
         <nav className="flex justify-between w-full max-w-4xl p-4 text-gray-700">
-          <a href="/" className="font-medium">Home</a>
-          <a href="/about" className="font-medium">About</a>
-          <a href="/signup" className="font-medium">Sign up</a>
+          <Link href="/" className="font-medium">Home</Link>
+          <Link href="/about" className="font-medium">About</Link>
+          <Link href="/signup" className="font-medium">Sign up</Link>
         </nav>
         <main className="flex flex-col items-center justify-center flex-1 w-full px-20 text-center">
           <h1 className="text-6xl font-bold text-gray-900">Hold tight!</h1>

@@ -36,4 +36,3 @@ Changing your mind is part of the adventure. Maia’s as easygoing as your favor
   }
   
   export default About;
-  
