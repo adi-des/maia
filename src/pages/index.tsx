@@ -59,7 +59,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-black">
+    <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-white">
       <nav className="flex justify-between w-full max-w-4xl p-4">
         <Link href="/">Home</Link>
         <Link href="/about">About</Link>
@@ -95,7 +95,7 @@ export default function Home() {
               onChange={(e) => setEmail(e.target.value)}
               className="p-2 border border-gray-300 rounded text-black"
             />
-            <button onClick={handleEmailSubmit} className="p-2 mt-2 bg-blue-400 rounded">
+            <button onClick={handleEmailSubmit} className="p-2 mt-2 bg-blue-400 rounded text-white">
               Confirm
             </button>
           </div>
@@ -106,7 +106,7 @@ export default function Home() {
           <div className="p-5 bg-white rounded">
             <h3 className='text-black'>Your request has been received!</h3>
             <p className='text-black'>We will email you within 48 hours with your tailored recipes.</p>
-            <button onClick={handleCloseSuccessModal} className="p-2 mt-2 bg-blue-400 rounded">
+            <button onClick={handleCloseSuccessModal} className="p-2 mt-2 bg-blue-400 rounded text-white">
               Close
             </button>
           </div>
