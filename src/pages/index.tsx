@@ -67,11 +67,14 @@ export default function Home() {
       </nav>
       <main className="flex flex-col items-center justify-center flex-1 px-20 text-center">
         <h1 className="text-6xl font-bold">Maia</h1>
-        <p className="mt-5 mb-5 text-l">Maia brings the joy of cooking back to your kitchen with personalized meal plans tailored to your tastes and dietary needs. Discover a world of flavors with easy-to-follow recipes that fit your busy lifestyle, making healthy eating simple and exciting. Try Maia and search for your recipe needs below.</p>
+        <p className="mt-5 mb-5 text-l">Maia brings the joy of cooking back to your kitchen with personalized meal plans tailored to your tastes and dietary needs. Discover a world of flavors with easy-to-follow recipes that fit your busy lifestyle, making healthy eating simple and exciting. 
+        <br></br>
+        <br></br>
+        Try Maia and provide your recipe needs below.</p>
         <form onSubmit={handleSubmit} className="flex flex-col items-center mt-5 w-full md:w-1/2">
           <input
             type="text"
-            placeholder="Requirements: e.g. vegetarian, 2 people, 3 recipes, tangy"
+            placeholder="E.g. Vegetarian, 2 people, spicy"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             className="w-full p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-black"
