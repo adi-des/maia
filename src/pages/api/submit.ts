@@ -1,6 +1,29 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { MongoClient } from 'mongodb';
 
+interface CustomViewPayload {
+  selectedView: string;
+  inputValue: string;
+  email: string;
+  unixTimestamp: number;
+  nzDate: string
+}
+
+interface GuidedViewPayload {
+  selectedView: string;
+  number: string;
+  ingredients: string;
+  dietary: string;
+  cookingTime: string;
+  flavorProfile: string;
+  otherRequirements: string;
+  email: string;
+  unixTimestamp: number;
+  nzDate: string;
+}
+
+type Payload = CustomViewPayload | GuidedViewPayload;
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
     const { selectedView, inputValue, number, ingredients, dietary, cookingTime, flavorProfile, otherRequirements, email, unixTimestamp, nzDate } = req.body;
@@ -12,15 +35,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const db = client.db('maia');
       const collection = db.collection('submissions');
 
-      let basicInfo = {
+      let basicInfo: Payload = {
         selectedView,
         email,
         unixTimestamp,
         nzDate
-      };
+      } as Payload;
 
-      if (selectedView === 'custom'){
-        basicInfo = { ...basicInfo, inputValue };  
+      if (selectedView === 'custom' && inputValue){
+        (basicInfo as CustomViewPayload).inputValue = inputValue;  
       } else if (selectedView === 'guided'){
         basicInfo = {
           ...basicInfo,
@@ -29,7 +52,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           cookingTime,
           flavorProfile,
           otherRequirements
-        };
+        } as GuidedViewPayload;
       }
 
       await collection.insertOne(basicInfo);
