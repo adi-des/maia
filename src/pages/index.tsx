@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { marked } from 'marked';
 
 export default function Home() {
   const [inputValue, setInputValue] = useState('');
@@ -15,6 +16,9 @@ export default function Home() {
   const [showModal, setShowModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [selectedView, setSelectedView] = useState('custom'); // New State for view selection
+  const [instantRecipe, setInstantRecipe] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showRecipeModal, setShowRecipeModal] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,6 +33,7 @@ export default function Home() {
         return; // Do not show modal if input is empty
     }}
     setShowModal(true);
+    setInstantRecipe(''); // Clear previous instant recipe
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -90,9 +95,88 @@ export default function Home() {
     setFlavorProfile(''); // Set Flavor profile to empty
     setOtherRequirements(''); // Set Other Requirements to empty
   };
+  
   const handleCloseSuccessModal = () => {
     setShowSuccessModal(false);
   };
+
+  const handleGenerateRecipe = async () => {
+    setIsLoading(true);
+
+    let payload;
+    if (selectedView === 'custom'){
+      payload = { selectedView, inputValue };
+    } else if (selectedView === 'guided') {
+        payload = {
+          selectedView,
+          number,
+          ingredients,
+          dietary,
+          cookingTime,
+          flavorProfile,
+          otherRequirements,
+    }}
+    try {
+
+      // Save payload to MongoDB
+      await fetch('/api/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...payload,
+          unixTimestamp: Math.floor(Date.now() / 1000),
+          nzDate: new Date().toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' }),
+        }),
+      });
+
+      // Calling Open AI to generate recipe 
+      const response = await fetch ('/api/generate-recipe-openai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setInstantRecipe(data.recommendation);
+        setShowModal(false); // closing current modal
+        setShowRecipeModal(true); // open a new modal with the recipe
+      } else {
+        alert ('Failed to generate recipe. Please try again.');
+      }
+    } catch (error) {
+      alert('An error occurred. Please try again.');
+    }
+    setIsLoading(false);
+
+    // Reset the email and searchTerm states
+    setEmail(''); // Set email back to empty string
+    setInputValue(''); // Set searchTerm back to empty string
+    setNumber(''); // Set Number back to empty
+    setIngredients(''); // Set ingredients back to empty
+    setDietary(''); // Set Dietary back to empty
+    setCookingTime(''); // Set Cooking Time to empty
+    setFlavorProfile(''); // Set Flavor profile to empty
+    setOtherRequirements(''); // Set Other Requirements to empty
+  };
+
+  const handleCopyToClipboard = () => {
+    navigator.clipboard.writeText(instantRecipe).then(() => {
+      alert('Recipe copied to clipboard!');
+    }).catch(err => {
+      alert('Failed to copy the recipe.');
+    });
+  };  
+
+  const handleReopenEmailModal = () => {
+    setInstantRecipe(''); // Clear the previous instant recipe
+    setShowRecipeModal(false); // Close the recipe modal
+    setShowModal(true); // Open the email modal
+    };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-white">
@@ -106,20 +190,20 @@ export default function Home() {
         <p className="mt-5 mb-5 text-l">Maia brings the joy of cooking back to your kitchen with personalized meal plans tailored to your tastes and dietary needs. Discover a world of flavors with easy-to-follow recipes that fit your busy lifestyle, making healthy eating simple and exciting. 
         <br></br>
         <br></br>
-        Provide your recipe requirements below. You can use the Custom view or the Guided view. Give Maia a try!</p>
+        Provide your recipe requirements below. You can use the Open view or the Prompted view. Give Maia a try!</p>
         {/* Segmented Controller */}
         <div className="flex space-x-4 mb-5">
           <button 
             className={`px-4 py-2 ${selectedView === 'custom' ? 'border-b-2 border-black' : 'text-gray-400'}`}
             onClick={() => setSelectedView('custom')}
           >
-            Custom
+            Open
           </button>
           <button 
             className={`px-4 py-2 ${selectedView === 'guided' ? 'border-b-2 border-black' : 'text-gray-400'}`}
             onClick={() => setSelectedView('guided')}
           >
-            Guided
+            Prompted
           </button>
         </div>
         {/* Conditional Rendering Based on Selected View */}
@@ -190,6 +274,7 @@ export default function Home() {
         )}
         
       </main>
+      
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75">
           <div className="p-5 bg-white rounded">
@@ -204,9 +289,36 @@ export default function Home() {
             <button onClick={handleEmailSubmit} className="p-2 mt-2 bg-blue-400 rounded text-white">
               Confirm
             </button>
+            <hr className='m-5'></hr>
+            <p> Or you can
+            <button onClick={handleGenerateRecipe} className='m-2 ml-2 text-sky-600'>
+              {isLoading ? 'Please wait. Crafting your recipe...' : 'see recipe now'}
+            </button></p>
+            {instantRecipe && <p className='mt-4 text-black'>{instantRecipe}</p>}
           </div>
         </div>
       )}
+
+      {showRecipeModal && (
+        <div className='fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75'>
+          <div className='p-5 bg-white rounded max-w-6xl max-h-full overflow-y-auto'>
+            <h3 className='text-black'> Here's your recipe</h3>
+            <div className='text-black' dangerouslySetInnerHTML={{ __html: marked(instantRecipe.replace(/\n/g, '<br />')) }} />
+            <div className='flex justify-between mt-4'>
+              <button onClick={() => setShowRecipeModal(false)} className='p-2 mt-2 bg-red-400 rounded text-white'>Close</button>
+            <div className='flex space-x-2'>
+            <button onClick={handleCopyToClipboard} className="p-2 mt-2 ml-2 rounded text-sky-400">
+            Copy recipe
+            </button>
+            <button onClick={handleReopenEmailModal} className="p-2 mt-2 ml-2 bg-sky-400 rounded text-white right-0">
+            Email more recipes
+            </button>
+          </div>
+          </div>
+          </div>
+        </div>
+      )}  
+
       {showSuccessModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75">
           <div className="p-5 bg-white rounded">
