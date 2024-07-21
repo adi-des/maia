@@ -1,5 +1,6 @@
 import Link from "next/link";
 import React from "react";
+import * as amplitude from '@amplitude/analytics-browser';
 
 const SignUp = () => {
     return (

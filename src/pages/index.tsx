@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { marked } from 'marked';
+import * as amplitude from '@amplitude/analytics-browser';
 
 export default function Home() {
   const [inputValue, setInputValue] = useState('');
@@ -305,12 +306,21 @@ export default function Home() {
             <h3 className='text-black'> Here is your recipe</h3>
             <div className='text-black' dangerouslySetInnerHTML={{ __html: marked(instantRecipe.replace(/\n/g, '<br />')) }} />
             <div className='flex justify-between mt-4'>
-              <button onClick={() => setShowRecipeModal(false)} className='p-2 mt-2 bg-red-400 rounded text-white'>Close</button>
+              <button onClick={() => {
+                setShowRecipeModal(false);
+                amplitude.track('Close recipe');
+                }} className='p-2 mt-2 bg-red-400 rounded text-white'>Close</button>
             <div className='flex space-x-2'>
-            <button onClick={handleCopyToClipboard} className="p-2 mt-2 ml-2 rounded text-sky-400">
+            <button onClick={() => {
+              handleCopyToClipboard();
+              amplitude.track('Copy recipe');
+            }} className="p-2 mt-2 ml-2 rounded text-sky-400">
             Copy recipe
             </button>
-            <button onClick={handleReopenEmailModal} className="p-2 mt-2 ml-2 bg-sky-400 rounded text-white right-0">
+            <button onClick={() => {
+              handleReopenEmailModal();
+              amplitude.track('Email more recipes');
+            }} className="p-2 mt-2 ml-2 bg-sky-400 rounded text-white right-0">
             Email more recipes
             </button>
           </div>
