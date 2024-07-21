@@ -302,7 +302,7 @@ export default function Home() {
       {showRecipeModal && (
         <div className='fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75'>
           <div className='p-5 bg-white rounded max-w-6xl max-h-full overflow-y-auto'>
-            <h3 className='text-black'> Here&apos;s your recipe</h3>
+            <h3 className='text-black'> Here is your recipe</h3>
             <div className='text-black' dangerouslySetInnerHTML={{ __html: marked(instantRecipe.replace(/\n/g, '<br />')) }} />
             <div className='flex justify-between mt-4'>
               <button onClick={() => setShowRecipeModal(false)} className='p-2 mt-2 bg-red-400 rounded text-white'>Close</button>
