@@ -10,8 +10,8 @@ const About = () => {
           <Link href="/" className="font-medium">Home</Link>
           <Link href="/about" className="font-medium">About</Link>
           <Link href="/signup" className="font-medium">Sign up</Link>
-        </nav>
-        <main className="flex flex-col items-center justify-center flex-1 w-3/4 px-20 text-center">
+        </nav> 
+        <main className="flex flex-col items-center justify-center flex-1 px-20 text-center">
           <h1 className="text-6xl font-bold m-12 text-gray-900">Meet Maia</h1>
           <h2 className="mt-3 text-2xl text-gray-600">Craving a Kitchen Revolution?</h2>
           <p className="mt-3 text-l text-gray-600">Imagine a world where your kitchen dances to the rhythm of your busy life, not the other way around. You&apos;ve seen those mouth-watering dishes online, thoughtfully plated by culinary maestros with millions of followers. And you think, “Why can&apos;t my Tuesday dinner look like that?” Well, it can. And it doesn&apos;t require magic, just a pinch of Maia.</p>

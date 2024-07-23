@@ -10,11 +10,11 @@ const SignUp = () => {
           <Link href="/about" className="font-medium">About</Link>
           <Link href="/signup" className="font-medium">Sign up</Link>
         </nav>
-        <main className="flex flex-col items-center justify-center flex-1 w-full px-20 text-center">
+        <main className="flex flex-col items-center justify-center flex-1 px-20 text-center">
           <h1 className="text-6xl font-bold text-gray-900">Hold tight!</h1>
           <p className="mt-3 text-2xl text-gray-600">Membership to your personalized recipe recommendations is coming.</p>
 {/*          <form className="flex flex-col items-center mt-5 w-full max-w-md">
-            <input
+            <input 
               type="text"
               placeholder="Name"
               className="w-full p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
