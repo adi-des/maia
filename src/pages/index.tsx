@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { marked } from 'marked';
 import * as amplitude from '@amplitude/analytics-browser';
+import { ClipLoader } from 'react-spinners';
 
 export default function Home() {
   const [inputValue, setInputValue] = useState('');
@@ -293,7 +294,12 @@ export default function Home() {
             <hr className='m-5'></hr>
             <p> Or you can
             <button onClick={handleGenerateRecipe} className='m-2 ml-2 text-sky-600'>
-              {isLoading ? 'Please wait. Crafting your recipe...' : 'see recipe now'}
+              {isLoading ? (
+                <>
+                Please wait. Crafting your recipe... 
+                <ClipLoader size={20} color='#60A5FA' />
+                </>
+                ) : 'get recipe now'}
             </button></p>
             {instantRecipe && <p className='mt-4 text-black'>{instantRecipe}</p>}
           </div>
