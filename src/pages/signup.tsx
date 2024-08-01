@@ -53,7 +53,7 @@ const SignUp = () => {
           Register
         </button>
       </form>
-      {emailSuccess && <p className="mt-5 text-green-500">Thank you for registering your interest! We'll be in touch :) . </p>}
+      {emailSuccess && <p className="mt-5 text-green-500">Thank you for registering your interest! We will be in touch :) . </p>}
         </main>
       </div>
     );
