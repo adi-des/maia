@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { MongoClient } from 'mongodb';
+import nodemailer from 'nodemailer';
 
 interface CustomViewPayload {
   selectedView: string;
@@ -56,6 +57,29 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
 
       await collection.insertOne(basicInfo);
+      
+      // sending email when there's a new submission
+      const transporter = nodemailer.createTransport({
+        service: 'Gmail',
+        auth: {
+          user: process.env.GMAIL_USER,
+          pass: process.env.GMAIL_PASS,
+        },
+      });
+
+      const mailOptions = {
+        from: process.env.GMAIL_USER,
+        to: 'adi.kelsea@gmail.com',
+        subject: 'New Maia submission',
+        text: `Submitted at ${nzDate}`,
+      };
+
+      try {
+        const info = await transporter.sendMail(mailOptions);
+        console.log('Email sent: %s', info.messageId); 
+      } catch (error) {
+        console.error('Error sending email:', error);
+      }
 
       res.status(200).json({ success: true });
     } catch (error) {
