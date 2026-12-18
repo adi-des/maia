@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import OpenAI from 'openai';
-import { clientIp, createRateLimiter, sendTooManyRequests } from '../../shared/rateLimit';
+import { allowRequest, clientIp, createRateLimiter } from '../../shared/rateLimit';
 import { parseRecipeRequest } from '../../shared/validation';
 
 export const config = { api: { bodyParser: { sizeLimit: '16kb' } } };
@@ -11,19 +11,17 @@ const openai = new OpenAI({
 
 // Every call costs money, so cap it for each visitor and for everyone combined.
 const HOUR = 60 * 60 * 1000;
-const perVisitorLimit = createRateLimiter(10, HOUR);
-const overallLimit = createRateLimiter(100, HOUR);
+const perVisitorLimit = createRateLimiter('recipe-visitor', 10, HOUR);
+const overallLimit = createRateLimiter('recipe-all', 100, HOUR);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
-    const wait = perVisitorLimit(clientIp(req));
-    if (wait) return sendTooManyRequests(res, wait);
+    if (!(await allowRequest(res, perVisitorLimit, clientIp(req)))) return;
 
     const request = parseRecipeRequest(req.body);
     if (!request) return res.status(400).json({ success: false, error: 'Invalid request' });
 
-    const overallWait = overallLimit('all');
-    if (overallWait) return sendTooManyRequests(res, overallWait);
+    if (!(await allowRequest(res, overallLimit, 'all'))) return;
 
     try {
       let prompt = '';

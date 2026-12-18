@@ -1,13 +1,13 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { MongoClient } from 'mongodb';
 import nodemailer from 'nodemailer';
-import { clientIp, createRateLimiter, sendTooManyRequests } from '../../shared/rateLimit';
+import { allowRequest, clientIp, createRateLimiter } from '../../shared/rateLimit';
 import { isEmail, isShortText, parseRecipeRequest } from '../../shared/validation';
 
 export const config = { api: { bodyParser: { sizeLimit: '16kb' } } };
 
 // Each submission is saved and emailed, so cap how often one visitor can send.
-const perVisitorLimit = createRateLimiter(30, 60 * 60 * 1000);
+const perVisitorLimit = createRateLimiter('submit-visitor', 30, 60 * 60 * 1000);
 
 interface CustomViewPayload {
   selectedView: string;
@@ -34,8 +34,7 @@ type Payload = CustomViewPayload | GuidedViewPayload;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
-    const wait = perVisitorLimit(clientIp(req));
-    if (wait) return sendTooManyRequests(res, wait);
+    if (!(await allowRequest(res, perVisitorLimit, clientIp(req)))) return;
 
     const request = parseRecipeRequest(req.body);
     const { email, unixTimestamp, nzDate } = req.body ?? {};
