@@ -3,8 +3,18 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 import * as amplitude from '@amplitude/analytics-browser';
 import { ClipLoader } from 'react-spinners';
+
+// The recipe comes from the AI model, and what a user types can steer it,
+// so clean the HTML before putting it on the page. DOMPurify needs a browser:
+// without one, show nothing rather than uncleaned HTML.
+const renderRecipeHtml = (recipe: string): string => {
+  if (!DOMPurify.isSupported) return '';
+  const html = marked(recipe.replace(/\n/g, '<br />'), { async: false }) as string;
+  return DOMPurify.sanitize(html);
+};
 
 export default function Home() {
   const [inputValue, setInputValue] = useState('');
@@ -310,7 +320,7 @@ export default function Home() {
         <div className='fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75'>
           <div className='p-5 bg-white rounded max-w-6xl max-h-full overflow-y-auto'>
             <h3 className='text-black'> Here is your recipe</h3>
-            <div className='text-black' dangerouslySetInnerHTML={{ __html: marked(instantRecipe.replace(/\n/g, '<br />')) }} />
+            <div className='text-black' dangerouslySetInnerHTML={{ __html: renderRecipeHtml(instantRecipe) }} />
             <div className='flex justify-between mt-4'>
               <button onClick={() => {
                 setShowRecipeModal(false);
