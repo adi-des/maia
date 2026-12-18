@@ -1,9 +1,19 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { MongoClient } from 'mongodb';
+import { clientIp, createRateLimiter, sendTooManyRequests } from '../../shared/rateLimit';
+import { isEmail } from '../../shared/validation';
+
+export const config = { api: { bodyParser: { sizeLimit: '16kb' } } };
+
+const perVisitorLimit = createRateLimiter(5, 60 * 60 * 1000);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
-    const { email } = req.body;
+    const wait = perVisitorLimit(clientIp(req));
+    if (wait) return sendTooManyRequests(res, wait);
+
+    const { email } = req.body ?? {};
+    if (!isEmail(email)) return res.status(400).json({ success: false, error: 'Invalid email' });
 
     const client = new MongoClient(process.env.MONGODB_URI as string);
 
