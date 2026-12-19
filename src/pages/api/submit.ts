@@ -65,11 +65,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (request.selectedView === 'custom'){
         (basicInfo as CustomViewPayload).inputValue = request.inputValue;
       } else {
-        const { number, ingredients, cookingTime, flavorProfile, otherRequirements } = request;
+        const { number, ingredients, dietary, cookingTime, flavorProfile, otherRequirements } = request;
         basicInfo = {
           ...basicInfo,
           number,
           ingredients,
+          dietary,
           cookingTime,
           flavorProfile,
           otherRequirements
