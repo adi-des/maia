@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { MongoClient } from 'mongodb';
 import nodemailer from 'nodemailer';
+import { getDb } from '../../shared/mongo';
 import { allowRequest, clientIp, createRateLimiter } from '../../shared/rateLimit';
 import { isEmail, isShortText, parseRecipeRequest } from '../../shared/validation';
 
@@ -47,12 +47,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ success: false, error: 'Invalid request' });
     }
 
-    const client = new MongoClient(process.env.MONGODB_URI as string, {
-    });
-
     try {
-      await client.connect();
-      const db = client.db('maia');
+      const db = await getDb();
       const collection = db.collection('submissions');
 
       let basicInfo: Payload = {
@@ -105,8 +101,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       res.status(200).json({ success: true });
     } catch (error) {
       res.status(500).json({ success: false, error: 'Database connection error' });
-    } finally {
-      await client.close();
     }
   } else {
     res.status(405).json({ success: false, error: 'Method not allowed' });
