@@ -1,5 +1,7 @@
+import Head from "next/head";
 import Link from "next/link";
 import React, { useState } from "react";
+import { SITE_NAME } from "../shared/site";
 import * as amplitude from '@amplitude/analytics-browser';
 import { setegid } from "process";
 
@@ -33,6 +35,9 @@ const SignUp = () => {
 
     return (
       <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-white">
+        <Head>
+          <title>{`Sign up · ${SITE_NAME}`}</title>
+        </Head>
         <nav className="flex justify-between w-full max-w-4xl p-4 text-gray-700">
           <Link href="/" className="font-medium">Home</Link>
           <Link href="/about" className="font-medium">About</Link>
