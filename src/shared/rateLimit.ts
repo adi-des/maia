@@ -18,7 +18,7 @@ function counters(): Promise<Collection<Counter>> {
   if (!countersPromise) {
     countersPromise = getDb().then(async (db) => {
       const collection = db.collection<Counter>('rate_limits');
-      await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+      await collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }, undefined);
       return collection;
     });
     countersPromise.catch(() => {
