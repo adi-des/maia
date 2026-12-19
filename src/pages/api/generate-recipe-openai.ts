@@ -39,7 +39,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       const response = await openai.chat.completions.create({
         messages: [{role: 'user', content: prompt}],
-        model: 'gpt-5-mini',
+        model: 'gpt-6-luna',
       });
 
       const recommendation = response.choices?.[0]?.message?.content?.trim();
