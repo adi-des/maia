@@ -9,12 +9,17 @@ updates:
       day: monday
       time: "07:00"
       timezone: Pacific/Auckland
-    # Routine updates cover minor and patch releases only. A major release
-    # (React 19, Tailwind 4, a new openai SDK) needs a planned upgrade, not a
-    # weekly bump. This rule doesn't hold back security updates: GitHub opens
-    # those whatever the version jump.
+    # Routine updates cover only the packages listed in package.json, and only
+    # their minor and patch releases. A major release (React 19, Tailwind 4, a
+    # new openai SDK) needs a planned upgrade, not a weekly bump. Packages that
+    # only come in through those (indirect ones) change when an update to the
+    # package that needs them calls for it.
+    #
+    # This rule doesn't hold back security updates. When they're turned on in
+    # the repo's settings, GitHub opens them for any package, indirect ones
+    # included, whatever the version jump.
     allow:
-      - dependency-name: "*"
+      - dependency-type: direct
         update-types:
           - version-update:semver-minor
           - version-update:semver-patch
