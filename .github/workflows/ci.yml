@@ -16,11 +16,22 @@ concurrency:
 
 jobs:
   checks:
-    name: Type check, lint, build and audit
+    name: Type check, lint, build, test and audit
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: 1
+    services:
+      # A throwaway database for the tests.
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27018:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -41,6 +52,10 @@ jobs:
       # Needs no secrets: the API routes only read them when called.
       - name: Build
         run: npm run build
+
+      # Runs the build above against fake OpenAI and Gmail servers.
+      - name: Test
+        run: npm test
 
       # Fails on high or critical advisories in the packages the site runs on.
       # Moderate ones and development-only packages are reported but don't fail.

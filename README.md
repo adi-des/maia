@@ -20,6 +20,19 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Tests
+
+The tests in `test/` start the built app and call it the way a browser does. OpenAI and Gmail are replaced by fakes on your machine, so the tests need no keys, cost nothing and send no real email. They need Node 22 or later, `openssl` and a throwaway MongoDB on port 27018, which Docker can provide:
+
+```bash
+docker run -d --rm --name maia-test-mongo -p 127.0.0.1:27018:27017 mongo:7.0
+npm run build
+npm test
+docker stop maia-test-mongo
+```
+
+The tests use the last build, so run `npm run build` again after changing the app. CI runs them on every pull request.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
