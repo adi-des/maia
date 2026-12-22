@@ -6,6 +6,7 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import * as amplitude from '@amplitude/analytics-browser';
 import { ClipLoader } from 'react-spinners';
+import { isEmail, type RecipeRequest } from '../shared/validation';
 
 // The recipe comes from the AI model, and what a user types can steer it,
 // so clean the HTML before putting it on the page. DOMPurify needs a browser:
@@ -24,6 +25,9 @@ export default function Home() {
   const [cookingTime, setCookingTime] = useState('');
   const [flavorProfile, setFlavorProfile] = useState('');
   const [otherRequirements, setOtherRequirements] = useState('');
+  // What the visitor last submitted. Kept apart from the boxes above, which are
+  // cleared once a recipe arrives, so "Email more recipes" can still send it.
+  const [recipeRequest, setRecipeRequest] = useState<RecipeRequest | null>(null);
   const [email, setEmail] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -44,60 +48,17 @@ export default function Home() {
         alert("Please fill out at least one field to proceed")
         return; // Do not show modal if input is empty
     }}
+    setRecipeRequest(
+      selectedView === 'custom'
+        ? { selectedView: 'custom', inputValue }
+        : { selectedView: 'guided', number, ingredients, dietary, cookingTime, flavorProfile, otherRequirements }
+    );
     setShowModal(true);
     setInstantRecipe(''); // Clear previous instant recipe
   };
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-      if (!email) { // Checking if email is entered before submitting
-        alert("Please enter your email so we can send through the recipe.");
-        return;
-    } 
-
-    // Generate the timestamps
-    const unixTimestamp = Math.floor(Date.now() / 1000); // UNIX timestamp in seconds
-    const nzDate = new Date().toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' });
-
-    // Send payload based on the selected view
-    let payload;
-    if (selectedView === 'custom'){
-      payload = {
-        selectedView,
-        inputValue,
-        email,
-        unixTimestamp,
-        nzDate
-      };
-    } else if (selectedView === 'guided'){
-      payload = {
-        selectedView,
-        number,
-        ingredients,
-        dietary,
-        cookingTime,
-        flavorProfile,
-        otherRequirements,
-        email,
-        unixTimestamp,
-        nzDate
-      }
-    }
-
-    const response = await fetch('/api/submit', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    const data = await response.json();
-    if (data.success) {
-      setShowModal(false);
-      setShowSuccessModal(true);
-    }
-    // Reset the email and searchTerm states
+  // Empties the email and recipe boxes once a request has gone through
+  const clearForm = () => {
     setEmail(''); // Set email back to empty string
     setInputValue(''); // Set searchTerm back to empty string
     setNumber(''); // Set Number back to empty
@@ -107,6 +68,45 @@ export default function Home() {
     setFlavorProfile(''); // Set Flavor profile to empty
     setOtherRequirements(''); // Set Other Requirements to empty
   };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+      if (!email) { // Checking if email is entered before submitting
+        alert("Please enter your email so we can send through the recipe.");
+        return;
+    } 
+
+    if (!isEmail(email)) {
+        alert("Please enter a valid email address.");
+        return;
+    }
+
+    try {
+      const response = await fetch('/api/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...recipeRequest,
+          email,
+          unixTimestamp: Math.floor(Date.now() / 1000), // UNIX timestamp in seconds
+          nzDate: new Date().toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' }),
+        }),
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setShowModal(false);
+        setShowSuccessModal(true);
+        clearForm();
+      } else {
+        alert('Failed to send your request. Please try again.');
+      }
+    } catch (error) {
+      alert('An error occurred. Please try again.');
+    }
+  };
   
   const handleCloseSuccessModal = () => {
     setShowSuccessModal(false);
@@ -115,19 +115,6 @@ export default function Home() {
   const handleGenerateRecipe = async () => {
     setIsLoading(true);
 
-    let payload;
-    if (selectedView === 'custom'){
-      payload = { selectedView, inputValue };
-    } else if (selectedView === 'guided') {
-        payload = {
-          selectedView,
-          number,
-          ingredients,
-          dietary,
-          cookingTime,
-          flavorProfile,
-          otherRequirements,
-    }}
     try {
 
       // Save payload to MongoDB
@@ -137,7 +124,7 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          ...payload,
+          ...recipeRequest,
           unixTimestamp: Math.floor(Date.now() / 1000),
           nzDate: new Date().toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' }),
         }),
@@ -149,7 +136,7 @@ export default function Home() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(recipeRequest),
       });
 
       const data = await response.json();
@@ -157,6 +144,7 @@ export default function Home() {
         setInstantRecipe(data.recommendation);
         setShowModal(false); // closing current modal
         setShowRecipeModal(true); // open a new modal with the recipe
+        clearForm();
       } else {
         alert ('Failed to generate recipe. Please try again.');
       }
@@ -164,16 +152,6 @@ export default function Home() {
       alert('An error occurred. Please try again.');
     }
     setIsLoading(false);
-
-    // Reset the email and searchTerm states
-    setEmail(''); // Set email back to empty string
-    setInputValue(''); // Set searchTerm back to empty string
-    setNumber(''); // Set Number back to empty
-    setIngredients(''); // Set ingredients back to empty
-    setDietary(''); // Set Dietary back to empty
-    setCookingTime(''); // Set Cooking Time to empty
-    setFlavorProfile(''); // Set Flavor profile to empty
-    setOtherRequirements(''); // Set Other Requirements to empty
   };
 
   const handleCopyToClipboard = () => {
