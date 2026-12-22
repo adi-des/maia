@@ -13,7 +13,8 @@ import { isEmail, type RecipeRequest } from '../shared/validation';
 // without one, show nothing rather than uncleaned HTML.
 const renderRecipeHtml = (recipe: string): string => {
   if (!DOMPurify.isSupported) return '';
-  const html = marked(recipe.replace(/\n/g, '<br />'), { async: false }) as string;
+  // breaks: keep the recipe's own line breaks, which Markdown would otherwise join up
+  const html = marked(recipe, { async: false, breaks: true }) as string;
   return DOMPurify.sanitize(html);
 };
 
@@ -298,7 +299,7 @@ export default function Home() {
         <div className='fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-75'>
           <div className='p-5 bg-white rounded max-w-6xl max-h-full overflow-y-auto'>
             <h3 className='text-black'> Here is your recipe</h3>
-            <div className='text-black' dangerouslySetInnerHTML={{ __html: renderRecipeHtml(instantRecipe) }} />
+            <div className='recipe text-black' dangerouslySetInnerHTML={{ __html: renderRecipeHtml(instantRecipe) }} />
             <div className='flex justify-between mt-4'>
               <button onClick={() => {
                 setShowRecipeModal(false);
