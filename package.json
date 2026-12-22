@@ -19,14 +19,14 @@
     "next": "16.5.3",
     "nodemailer": "^10.6.7",
     "openai": "^7.79.0",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19",
+    "react-dom": "^19",
     "react-spinners": "^0.17.1"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "autoprefixer": "^10.7.1",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
