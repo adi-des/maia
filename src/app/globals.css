@@ -28,6 +28,50 @@ body {
     rgb(var(--background-start-rgb));
 }
 
+/* The recipe text. Tailwind removes the browser's own heading and list styles,
+   and this HTML is made from Markdown, so it can't carry Tailwind classes. */
+@layer components {
+  .recipe h1,
+  .recipe h2 {
+    @apply mt-6 mb-2 text-2xl font-bold;
+  }
+  .recipe h3 {
+    @apply mt-4 mb-2 text-xl font-semibold;
+  }
+  .recipe h4,
+  .recipe h5,
+  .recipe h6 {
+    @apply mt-4 mb-1 font-semibold;
+  }
+  .recipe p,
+  .recipe ul,
+  .recipe ol,
+  .recipe table {
+    @apply mb-3;
+  }
+  .recipe ul {
+    @apply pl-6 list-disc;
+  }
+  .recipe ol {
+    @apply pl-6 list-decimal;
+  }
+  .recipe li > ul,
+  .recipe li > ol,
+  .recipe li > p {
+    @apply mb-0;
+  }
+  .recipe hr {
+    @apply my-6;
+  }
+  .recipe table {
+    @apply block overflow-x-auto;
+  }
+  .recipe th,
+  .recipe td {
+    @apply px-3 py-1 text-left border border-gray-300;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
