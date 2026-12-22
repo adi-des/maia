@@ -6,7 +6,8 @@ import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import * as amplitude from '@amplitude/analytics-browser';
 import { ClipLoader } from 'react-spinners';
-import { isEmail, type RecipeRequest } from '../shared/validation';
+import { recipeToPlainText } from '../shared/recipeText';
+import { isEmail, MAX_FIELD_LENGTH, MAX_REQUIREMENTS_LENGTH, type RecipeRequest } from '../shared/validation';
 
 // The recipe comes from the AI model, and what a user types can steer it,
 // so clean the HTML before putting it on the page. DOMPurify needs a browser:
@@ -15,7 +16,8 @@ const renderRecipeHtml = (recipe: string): string => {
   if (!DOMPurify.isSupported) return '';
   // breaks: keep the recipe's own line breaks, which Markdown would otherwise join up
   const html = marked(recipe, { async: false, breaks: true }) as string;
-  return DOMPurify.sanitize(html);
+  // Markdown needs no styling of its own, and a recipe shouldn't restyle the page
+  return DOMPurify.sanitize(html, { FORBID_TAGS: ['style'], FORBID_ATTR: ['style', 'class'] });
 };
 
 export default function Home() {
@@ -40,15 +42,25 @@ export default function Home() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedView === 'custom'){
-      if (!inputValue) { // Checking if texts is entered before submitting
+      if (!inputValue.trim()) { // Checking if texts is entered before submitting
         alert("Please enter your recipe requirements to proceed.");
         return; // Do not show modal if input is empty
       }
+      if (inputValue.length > MAX_REQUIREMENTS_LENGTH) {
+        alert(`Please shorten your requirements to ${MAX_REQUIREMENTS_LENGTH} characters or fewer. You've entered ${inputValue.length}.`);
+        return;
+      }
     } else if (selectedView === 'guided'){
-      if (!number && !ingredients && !dietary && !cookingTime && !flavorProfile && !otherRequirements){
+      const fields = [number, ingredients, dietary, cookingTime, flavorProfile, otherRequirements];
+      if (!fields.some((field) => field.trim())){
         alert("Please fill out at least one field to proceed")
         return; // Do not show modal if input is empty
-    }}
+      }
+      if (fields.some((field) => field.length > MAX_FIELD_LENGTH)) {
+        alert(`Please shorten your answers to ${MAX_FIELD_LENGTH} characters or fewer each.`);
+        return;
+      }
+    }
     setRecipeRequest(
       selectedView === 'custom'
         ? { selectedView: 'custom', inputValue }
@@ -156,7 +168,7 @@ export default function Home() {
   };
 
   const handleCopyToClipboard = () => {
-    navigator.clipboard.writeText(instantRecipe).then(() => {
+    navigator.clipboard.writeText(recipeToPlainText(instantRecipe)).then(() => {
       alert('Recipe copied to clipboard!');
     }).catch(err => {
       alert('Failed to copy the recipe.');
