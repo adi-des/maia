@@ -1,4 +1,3 @@
-// This is the right Tailwind.config file. Ignore the .ts one.
 module.exports = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx}",
