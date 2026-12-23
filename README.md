@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 ## Tests
 
-The tests in `test/` start the built app and call it the way a browser does. OpenAI and Gmail are replaced by fakes on your machine, so the tests need no keys, cost nothing and send no real email. They need Node 22 or later, `openssl` and a throwaway MongoDB on port 27018, which Docker can provide:
+The tests in `test/` start the built app and call it the way a browser does. OpenAI and Gmail are replaced by fakes on your machine, so the tests need no keys, cost nothing and send no real email. They need Node 22.18 or later, `openssl` and a throwaway MongoDB on port 27018, which Docker can provide:
 
 ```bash
 docker run -d --rm --name maia-test-mongo -p 127.0.0.1:27018:27017 mongo:7.0

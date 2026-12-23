@@ -1,8 +1,8 @@
 // Checks on what the browser sends to Maia's API routes, so that anything
 // unexpected is refused before it reaches OpenAI, MongoDB or email.
 
-const MAX_REQUIREMENTS_LENGTH = 1000; // the free-text box in the custom view
-const MAX_FIELD_LENGTH = 200; // each box in the guided view
+export const MAX_REQUIREMENTS_LENGTH = 1000; // the free-text box in the custom view
+export const MAX_FIELD_LENGTH = 200; // each box in the guided view
 const MAX_EMAIL_LENGTH = 254;
 
 const GUIDED_FIELDS = [
