@@ -3,7 +3,6 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { SITE_NAME } from "../shared/site";
 import * as amplitude from '@amplitude/analytics-browser';
-import { setegid } from "process";
 
 const SignUp = () => {
   const [email, setEmail] = useState('');

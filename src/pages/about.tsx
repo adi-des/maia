@@ -3,7 +3,6 @@ import Link from "next/link";
 import React from "react";
 import { SITE_NAME } from "../shared/site";
 import * as amplitude from '@amplitude/analytics-browser';
-import { link } from "fs";
 
 const About = () => {
     return (
